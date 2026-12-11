@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>آزمایشگاه علوم RSP Academy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f6f3ee; --card:#ffffff; --ink:#1f2430; --muted:#6b7280;
+    --brand:#5b3cc4; --brand2:#ff7a59; --line:#e6e1d8;
+    --solid:#3b82f6; --liquid:#14b8a6; --gas:#f97316;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Vazirmatn,system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.7}
+  .wrap{max-width:720px;margin:0 auto;padding:16px}
+  header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+  .logo{font-weight:800;font-size:18px;color:var(--brand)}
+  .logo span{color:var(--brand2)}
+  .pill{font-size:12px;background:#efe9ff;color:var(--brand);padding:3px 10px;border-radius:99px;font-weight:600}
+  .lang{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:6px 12px;font:inherit;cursor:pointer}
+  h1{font-size:24px;margin:6px 0 2px}
+  .sub{color:var(--muted);margin:0 0 14px;font-size:15px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px}
+  .stage{position:relative}
+  canvas{direction:ltr;width:100%;height:auto;display:block;border-radius:14px;background:#0f1424}
+  .badge{position:absolute;top:10px;inset-inline-start:10px;color:#fff;font-weight:800;padding:4px 12px;border-radius:99px;font-size:15px;transition:background .3s}
+  .temp{position:absolute;top:10px;inset-inline-end:10px;color:#fff;background:rgba(255,255,255,.14);padding:4px 12px;border-radius:99px;font-weight:600;direction:ltr}
+  .controls{margin-top:14px}
+  .row{display:flex;align-items:center;gap:10px}
+  input[type=range]{flex:1;accent-color:var(--brand);height:28px}
+  .btns{display:flex;gap:8px;margin-top:10px}
+  .btn{flex:1;border:0;border-radius:12px;padding:12px;font:inherit;font-weight:700;cursor:pointer;color:#fff}
+  .btn:disabled{opacity:.5;cursor:default}
+  .cool{background:var(--solid)} .heat{background:var(--brand2)} .go{background:var(--brand)} .reset{background:#6b7280}
+  .scale{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);direction:ltr;margin-top:2px}
+  h2{font-size:18px;margin:0 0 8px}
+  .facts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+  .fact{background:#f8f7f4;border-radius:12px;padding:10px;text-align:center;font-size:13px}
+  .fact b{display:block;font-size:14px;margin-bottom:2px}
+  .parent{background:#fff7ed;border-color:#fed7aa}
+  .q{margin-bottom:12px}
+  .opts{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+  .opt{border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 14px;font:inherit;cursor:pointer}
+  .opt.ok{background:#dcfce7;border-color:#22c55e}
+  .opt.no{background:#fee2e2;border-color:#ef4444}
+  .fb{font-size:14px;margin-top:4px;min-height:1.4em}
+  footer{font-size:12px;color:var(--muted);text-align:center;padding:10px 0 30px}
+  .chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+  .chip{flex:0 0 auto;border:1px solid var(--line);border-radius:99px;padding:6px 12px;font-size:13px;background:#fff;white-space:nowrap;font:inherit;font-size:13px}
+  .chip.ready{cursor:pointer;border-color:var(--brand);color:var(--brand);font-weight:600}
+  .chip.on{background:var(--brand);color:#fff}
+  .chip.soon{color:var(--muted)}
+  .chip small{font-size:11px;opacity:.8}
+  .hidden{display:none !important}
+  /* rocket */
+  .seg{display:flex;gap:6px;margin:4px 0 12px}
+  .seg button{flex:1;border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 4px;font:inherit;font-size:13px;cursor:pointer}
+  .seg button.sel{background:#efe9ff;border-color:var(--brand);color:var(--brand);font-weight:700}
+  .lbl{font-weight:600;font-size:14px;display:flex;justify-content:space-between}
+  .lbl span{color:var(--brand);direction:ltr}
+  .missions{display:flex;flex-direction:column;gap:6px}
+  .mission{display:flex;gap:8px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:8px 10px;cursor:pointer;background:#fff;font:inherit;text-align:start}
+  .mission.sel{border-color:var(--brand);background:#f5f2ff}
+  .mission .st{margin-inline-start:auto;font-size:18px}
+  .hud{position:absolute;bottom:10px;inset-inline-start:10px;inset-inline-end:10px;display:flex;gap:6px;justify-content:space-between;color:#fff;font-size:12px}
+  .hud div{background:rgba(0,0,0,.45);border-radius:10px;padding:4px 8px;text-align:center;flex:1}
+  .hud b{display:block;font-size:15px;direction:ltr}
+  .result{border-radius:14px;padding:12px;margin-top:12px;font-size:15px}
+  .result.win{background:#dcfce7}
+  .result.lose{background:#fee2e2}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;font-size:12px;text-align:center;margin-bottom:10px}
+  .stats div{background:#f8f7f4;border-radius:10px;padding:6px}
+  .stats b{display:block;font-size:14px;direction:ltr}
+  /* gate */
+  .gate{position:fixed;inset:0;background:linear-gradient(160deg,#2a1a6e,#5b3cc4 55%,#ff7a59);display:flex;align-items:center;justify-content:center;padding:20px;z-index:10}
+  .gate .box{background:#fff;border-radius:20px;padding:26px;max-width:380px;width:100%;text-align:center}
+  .gate h2{font-size:20px}
+  .gate p{color:var(--muted);font-size:14px;margin:6px 0 14px}
+  .gate input{width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;font:inherit;text-align:center;font-size:18px;direction:ltr}
+  .gate button{width:100%;margin-top:10px;background:var(--brand);color:#fff;border:0;border-radius:12px;padding:12px;font:inherit;font-weight:700;cursor:pointer}
+  .gate .err{color:#dc2626;font-size:13px;min-height:1.3em;margin-top:6px}
+  .social{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+  .social a{color:var(--brand);text-decoration:none;border:1px solid var(--line);background:#fff;border-radius:99px;padding:6px 14px;font-size:13px;font-weight:600}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header>
+    <div>
+      <div class="logo">RSP<span>.academy</span></div>
+      <span class="pill" data-t="pill"></span>
+    </div>
+    <button class="lang" id="langBtn">English</button>
+  </header>
+
+  <div class="card">
+    <h2 data-t="topicsTitle"></h2>
+    <div class="chips" id="chips"></div>
+  </div>
+
+  <!-- ===== ROCKET ===== -->
+  <section id="sec-rocket">
+    <h1 data-t="rTitle"></h1>
+    <p class="sub" data-t="rSub"></p>
+
+    <div class="card">
+      <h2 data-t="rMissions"></h2>
+      <div class="missions" id="missions"></div>
+    </div>
+
+    <div class="card">
+      <h2 data-t="rBuild"></h2>
+      <div class="lbl" data-t="rEngine"></div>
+      <div class="seg" id="engSeg"></div>
+      <div class="lbl"><span data-t="rFuel" style="color:inherit"></span><span id="fuelVal"></span></div>
+      <input type="range" id="fuel" min="1" max="10" value="3" aria-label="fuel">
+      <div class="lbl" style="margin-top:8px" data-t="rPayload"></div>
+      <div class="seg" id="paySeg"></div>
+      <div class="stats">
+        <div><span data-t="sMass"></span><b id="sMass"></b></div>
+        <div><span data-t="sThrust"></span><b id="sThrust"></b></div>
+        <div><span data-t="sWeight"></span><b id="sWeight"></b></div>
+      </div>
+      <div class="stage">
+        <canvas id="rc" width="640" height="560"></canvas>
+        <div class="hud">
+          <div><span data-t="hAlt"></span><b id="hAlt">0 km</b></div>
+          <div><span data-t="hSpeed"></span><b id="hSpeed">0 m/s</b></div>
+          <div><span data-t="hFuel"></span><b id="hFuel">100%</b></div>
+        </div>
+      </div>
+      <div class="btns">
+        <button class="btn go" id="launchBtn" data-t="launch"></button>
+        <button class="btn reset" id="resetBtn" data-t="reset"></button>
+      </div>
+      <div id="result"></div>
+    </div>
+
+    <div class="card">
+      <h2 data-t="rLearnTitle"></h2>
+      <div data-t="rLearn"></div>
+    </div>
+
+    <div class="card parent">
+      <h2 data-t="parentTitle"></h2>
+      <div data-t="rParent"></div>
+    </div>
+
+    <div class="card">
+      <h2 data-t="quizTitle"></h2>
+      <div id="quiz-rocket"></div>
+    </div>
+  </section>
+
+  <!-- ===== STATES OF MATTER ===== -->
+  <section id="sec-matter" class="hidden">
+    <h1 data-t="mTitle"></h1>
+    <p class="sub" data-t="mSub"></p>
+
+    <div class="card">
+      <div class="stage">
+        <canvas id="cv" width="640" height="420"></canvas>
+        <div class="badge" id="badge"></div>
+        <div class="temp" id="tempLbl"></div>
+      </div>
+      <div class="controls">
+        <div class="row">
+          <span>❄️</span>
+          <input type="range" id="temp" min="-40" max="160" value="-20" step="1" aria-label="temperature">
+          <span>🔥</span>
+        </div>
+        <div class="scale"><span>-40°C</span><span>0°C</span><span>100°C</span><span>160°C</span></div>
+        <div class="btns">
+          <button class="btn cool" id="coolBtn" data-t="cool"></button>
+          <button class="btn heat" id="heatBtn" data-t="heat"></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 id="stateTitle"></h2>
+      <div id="stateText"></div>
+      <div class="facts">
+        <div class="fact"><b data-t="fShape"></b><span id="vShape"></span></div>
+        <div class="fact"><b data-t="fVolume"></b><span id="vVolume"></span></div>
+        <div class="fact"><b data-t="fMove"></b><span id="vMove"></span></div>
+      </div>
+    </div>
+
+    <div class="card parent">
+      <h2 data-t="parentTitle"></h2>
+      <div data-t="mParent"></div>
+    </div>
+
+    <div class="card">
+      <h2 data-t="quizTitle"></h2>
+      <div id="quiz-matter"></div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="social">
+      <a href="https://www.youtube.com/@kyanzap7818" target="_blank" rel="noopener">▶️ YouTube</a>
+      <a href="https://www.instagram.com/rsp.academy" target="_blank" rel="noopener">📷 Instagram</a>
+      <a href="https://t.me/rspacademysub_bot" target="_blank" rel="noopener">✈️ Telegram</a>
+    </div>
+    <div data-t="footer"></div>
+  </footer>
+</div>
+
+<script>
+const T = {
+  fa:{
+    gateTitle:"بخش مخصوص مشترک‌ها",
+    gateText:"رمز این ماه را از کانال مشترک‌ها در اینستاگرام بردارید.",
+    gateBtn:"ورود", gateErr:"رمز درست نیست. دوباره امتحان کنید.",
+    pill:"آزمایشگاه علوم، پایه ششم تا هشتم",
+    topicsTitle:"شبیه‌سازی‌های علوم", soon:"به‌زودی",
+    parentTitle:"راهنمای والدین", quizTitle:"خودت را امتحان کن",
+    right:"آفرین، درست است!", wrong:"نه، دوباره فکر کن.",
+    footer:"ساخته‌شده برای دوستان RSP Academy",
+
+    rTitle:"موشک خودت را بساز و به فضا بفرست",
+    rSub:"موتور، سوخت و محموله را انتخاب کن. بعد پرتاب کن و ببین به کجا می‌رسی.",
+    rMissions:"مأموریت را انتخاب کن",
+    rBuild:"ساختن موشک",
+    rEngine:"موتور", rFuel:"تعداد مخزن سوخت", rPayload:"محموله",
+    eng:["کوچک","متوسط","بزرگ"], pay:["ماهواره کوچک","ماهواره بزرگ"],
+    sMass:"جرم کل", sThrust:"نیروی رانش", sWeight:"وزن",
+    hAlt:"ارتفاع", hSpeed:"سرعت", hFuel:"سوخت",
+    launch:"🚀 پرتاب", reset:"↺ از نو",
+    m1:"رسیدن به فضا", m1d:"۱۰۰ کیلومتر، با ماهواره کوچک",
+    m2:"ارتفاع ایستگاه فضایی", m2d:"۴۰۰ کیلومتر، با ماهواره کوچک",
+    m3:"مأموریت سخت", m3d:"۴۰۰ کیلومتر، با ماهواره بزرگ",
+    noLift:"موشک بلند نشد! وزن موشک از نیروی رانش موتور بیشتر است. سوخت یا محموله را کم کن، یا موتور قوی‌تر بردار.",
+    wrongPay:"برای این مأموریت باید محموله درست را انتخاب کنی.",
+    win:"آفرین! مأموریت انجام شد. موشک به {h} کیلومتر رسید.",
+    lose:"موشک به {h} کیلومتر رسید. هدف {g} کیلومتر بود. دوباره امتحان کن.",
+    hint:"راهنما: سوخت بیشتر یعنی موشک سنگین‌تر. بین سوخت و وزن تعادل پیدا کن.",
+    rLearnTitle:"علم پشت موشک",
+    rLearn:"<p>موتور موشک گاز داغ را با سرعت زیاد به پایین هل می‌دهد. گاز هم موشک را به بالا هل می‌دهد. این قانون سوم نیوتن است: هر کنشی یک واکنش برابر و در جهت مخالف دارد.</p><p>موشک فقط وقتی بلند می‌شود که نیروی رانش از وزنش بیشتر باشد. سوخت بیشتر یعنی پرواز طولانی‌تر، ولی موشک را سنگین‌تر هم می‌کند. مهندس‌ها همیشه دنبال بهترین تعادل هستند.</p><p>هرچه سوخت می‌سوزد، موشک سبک‌تر می‌شود و سریع‌تر شتاب می‌گیرد.</p><p style='color:#6b7280;font-size:13px'>این شبیه‌سازی ساده شده است. موشک‌های واقعی برای ماندن در مدار باید سرعت افقی خیلی زیادی هم بگیرند.</p>",
+    rParent:"<p>با فرزندتان یک بادکنک را باد کنید و رها کنید. هوا به عقب می‌رود و بادکنک به جلو. این همان قانون سوم نیوتن است.</p><p>بعد از او بپرسید: چرا موشک با ده مخزن سوخت گاهی بلند نمی‌شود؟</p><p>کلمه‌های مهم به انگلیسی: <span dir=ltr>thrust, weight, mass, fuel, gravity, Newton's third law</span></p>",
+
+    mTitle:"حالت‌های ماده: جامد، مایع، گاز",
+    mSub:"دما را تغییر بدهید و ببینید ذره‌های آب چه کار می‌کنند.",
+    cool:"❄️ سرد کن", heat:"🔥 گرم کن",
+    fShape:"شکل", fVolume:"حجم", fMove:"حرکت ذره‌ها",
+    solid:"جامد (یخ)", liquid:"مایع (آب)", gas:"گاز (بخار)",
+    solidText:"ذره‌ها خیلی به هم نزدیک هستند و سر جای خودشان می‌لرزند. برای همین یخ شکل ثابتی دارد. هرچه دما بالاتر برود، لرزش ذره‌ها بیشتر می‌شود.",
+    liquidText:"در صفر درجه یخ ذوب می‌شود. ذره‌ها هنوز نزدیک هم هستند، ولی روی هم سُر می‌خورند. برای همین آب شکل ظرف را می‌گیرد.",
+    gasText:"در صد درجه آب می‌جوشد. ذره‌ها از هم دور می‌شوند و با سرعت زیاد همه جای ظرف پخش می‌شوند.",
+    solidV:["ثابت","ثابت","لرزش در جا"],
+    liquidV:["شکل ظرف","ثابت","سُر خوردن"],
+    gasV:["شکل ظرف","پر کردن کل ظرف","سریع و آزاد"],
+    mParent:"<p>در خانه با فرزندتان یک تکه یخ را در قابلمه بگذارید و گرم کنید. از او بپرسید: الان ذره‌ها چه کار می‌کنند؟ بعد همان را در این شبیه‌سازی ببینید.</p><p>کلمه‌های مهم به انگلیسی: <span dir=ltr>solid, liquid, gas, melting, boiling, particles</span></p>"
+  },
+  en:{
+    gateTitle:"Subscribers only",
+    gateText:"Get this month's password from the subscriber channel on Instagram.",
+    gateBtn:"Enter", gateErr:"Wrong password. Please try again.",
+    pill:"Science lab, grades 6 to 8",
+    topicsTitle:"Science simulations", soon:"soon",
+    parentTitle:"Parent guide", quizTitle:"Test yourself",
+    right:"Great, that's right!", wrong:"Not quite, try again.",
+    footer:"Made for RSP Academy subscribers",
+
+    rTitle:"Build Your Own Rocket and Launch It to Space",
+    rSub:"Pick an engine, fuel and payload. Then launch and see how high you go.",
+    rMissions:"Choose a mission",
+    rBuild:"Build the rocket",
+    rEngine:"Engine", rFuel:"Fuel tanks", rPayload:"Payload",
+    eng:["Small","Medium","Large"], pay:["Small satellite","Large satellite"],
+    sMass:"Total mass", sThrust:"Thrust", sWeight:"Weight",
+    hAlt:"Altitude", hSpeed:"Speed", hFuel:"Fuel",
+    launch:"🚀 Launch", reset:"↺ Reset",
+    m1:"Reach space", m1d:"100 km, small satellite",
+    m2:"Space station height", m2d:"400 km, small satellite",
+    m3:"Hard mission", m3d:"400 km, large satellite",
+    noLift:"The rocket did not lift off! Its weight is bigger than the engine's thrust. Use less fuel or payload, or a stronger engine.",
+    wrongPay:"Pick the right payload for this mission.",
+    win:"Great job! Mission complete. The rocket reached {h} km.",
+    lose:"The rocket reached {h} km. The goal was {g} km. Try again.",
+    hint:"Tip: more fuel makes the rocket heavier. Find the right balance.",
+    rLearnTitle:"The science behind rockets",
+    rLearn:"<p>A rocket engine pushes hot gas down very fast. The gas pushes the rocket up. This is Newton's third law: every action has an equal and opposite reaction.</p><p>A rocket only lifts off when its thrust is bigger than its weight. More fuel means a longer flight, but it also makes the rocket heavier. Engineers always look for the best balance.</p><p>As fuel burns, the rocket gets lighter and speeds up faster.</p><p style='color:#6b7280;font-size:13px'>This simulation is simplified. Real rockets also need a lot of sideways speed to stay in orbit.</p>",
+    rParent:"<p>Blow up a balloon with your child and let it go. Air rushes back and the balloon flies forward. That is Newton's third law.</p><p>Then ask: why does a rocket with ten fuel tanks sometimes not lift off?</p><p>Key words: thrust, weight, mass, fuel, gravity, Newton's third law</p>",
+
+    mTitle:"States of Matter: Solid, Liquid, Gas",
+    mSub:"Change the temperature and watch what water particles do.",
+    cool:"❄️ Cool", heat:"🔥 Heat",
+    fShape:"Shape", fVolume:"Volume", fMove:"Particle motion",
+    solid:"Solid (ice)", liquid:"Liquid (water)", gas:"Gas (steam)",
+    solidText:"Particles are packed close together and vibrate in place. That is why ice keeps its shape. The hotter it gets, the more they vibrate.",
+    liquidText:"At 0°C ice melts. Particles are still close, but they slide past each other. That is why water takes the shape of its container.",
+    gasText:"At 100°C water boils. Particles move far apart and spread quickly through the whole container.",
+    solidV:["Fixed","Fixed","Vibrate in place"],
+    liquidV:["Takes container shape","Fixed","Slide past each other"],
+    gasV:["Takes container shape","Fills the container","Fast and free"],
+    mParent:"<p>At home, put an ice cube in a pot and warm it with your child. Ask: what are the particles doing now? Then watch the same thing in this simulation.</p><p>Key words: solid, liquid, gas, melting, boiling, particles</p>"
+  }
+};
+
+const TOPICS = [
+  {id:"rocket", fa:"🚀 موشک بساز", en:"🚀 Build a Rocket"},
+  {id:"matter", fa:"🧊 حالت‌های ماده", en:"🧊 States of Matter"},
+  {fa:"🛟 چگالی: شناور یا غرق؟", en:"🛟 Density: Float or Sink?"},
+  {fa:"🚚 نیرو و حرکت", en:"🚚 Forces and Motion"},
+  {fa:"🧱 اصطکاک", en:"🧱 Friction"},
+  {fa:"🛝 انرژی در سرسره", en:"🛝 Energy on a Slide"},
+  {fa:"⚛️ ساختن اتم", en:"⚛️ Build an Atom"},
+  {fa:"💡 مدار برق ساده", en:"💡 Simple Circuits"},
+  {fa:"🪐 گرانش و مدار سیاره‌ها", en:"🪐 Gravity and Orbits"},
+  {fa:"🌍 اثر گلخانه‌ای", en:"🌍 Greenhouse Effect"},
+  {fa:"🐇 انتخاب طبیعی", en:"🐇 Natural Selection"}
+];
+
+const QUIZZES = {
+  rocket:[
+    {fa:"چه چیزی موشک را به بالا هل می‌دهد؟", en:"What pushes the rocket up?",
+     o:{fa:["هوای اطراف","گازی که موتور به پایین می‌فرستد","جاذبه زمین"],en:["The air around it","Gas the engine pushes down","Earth's gravity"]}, a:1},
+    {fa:"موشک کی از زمین بلند می‌شود؟", en:"When does a rocket lift off?",
+     o:{fa:["وقتی رانش از وزن بیشتر باشد","وقتی وزن از رانش بیشتر باشد","وقتی سوخت تمام شود"],en:["When thrust is bigger than weight","When weight is bigger than thrust","When fuel runs out"]}, a:0},
+    {fa:"اگر سوخت خیلی زیادی بگذاریم، چه می‌شود؟", en:"What happens if we add too much fuel?",
+     o:{fa:["همیشه بالاتر می‌رود","ممکن است خیلی سنگین شود و بلند نشود","سریع‌تر بلند می‌شود"],en:["It always goes higher","It may get too heavy to lift off","It lifts off faster"]}, a:1}
+  ],
+  matter:[
+    {fa:"در کدام حالت ذره‌ها فقط در جای خودشان می‌لرزند؟", en:"In which state do particles only vibrate in place?",
+     o:{fa:["جامد","مایع","گاز"],en:["Solid","Liquid","Gas"]}, a:0},
+    {fa:"آب در چند درجه سانتی‌گراد می‌جوشد؟", en:"At what temperature does water boil?",
+     o:{fa:["۰ درجه","۵۰ درجه","۱۰۰ درجه"],en:["0°C","50°C","100°C"]}, a:2},
+    {fa:"وقتی ماده را گرم می‌کنیم، سرعت ذره‌ها چه می‌شود؟", en:"When we heat matter, what happens to particle speed?",
+     o:{fa:["کم می‌شود","زیاد می‌شود","تغییر نمی‌کند"],en:["It goes down","It goes up","It stays the same"]}, a:1}
+  ]
+};
+
+
+let lang = 'fa';
+try{ lang = localStorage.getItem('rsp_lang') || 'fa' }catch(e){}
+
+// ---- Navigation ----
+let current = 'rocket';
+function renderTopics(){
+  const c = document.getElementById('chips'); c.innerHTML='';
+  TOPICS.forEach(t=>{
+    const d = document.createElement(t.id?'button':'div');
+    d.className = 'chip ' + (t.id ? 'ready' + (t.id===current?' on':'') : 'soon');
+    d.innerHTML = t[lang] + (t.id ? '' : ` <small>(${T[lang].soon})</small>`);
+    if(t.id) d.onclick = ()=>{ current=t.id; showSection(); renderTopics() };
+    c.appendChild(d);
+  });
+}
+function showSection(){
+  document.getElementById('sec-rocket').classList.toggle('hidden', current!=='rocket');
+  document.getElementById('sec-matter').classList.toggle('hidden', current!=='matter');
+}
+
+// ---- Language ----
+function applyLang(){
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang==='fa' ? 'rtl' : 'ltr';
+  document.body.style.fontFamily = lang==='fa' ? 'Vazirmatn,system-ui,sans-serif' : 'system-ui,-apple-system,"Segoe UI",sans-serif';
+  document.querySelectorAll('[data-t]').forEach(el=>{ el.innerHTML = T[lang][el.dataset.t] });
+  document.getElementById('langBtn').textContent = lang==='fa' ? 'English' : 'فارسی';
+  renderTopics(); renderQuiz('rocket'); renderQuiz('matter');
+  renderBuilder(); updateInfo(true); showResult();
+}
+document.getElementById('langBtn').onclick = ()=>{
+  lang = lang==='fa' ? 'en' : 'fa';
+  try{ localStorage.setItem('rsp_lang',lang) }catch(e){}
+  applyLang();
+};
+
+// ---- Quiz ----
+function renderQuiz(id){
+  const box = document.getElementById('quiz-'+id); box.innerHTML='';
+  QUIZZES[id].forEach((q,i)=>{
+    const d = document.createElement('div'); d.className='q';
+    d.innerHTML = `<div>${i+1}. ${q[lang]}</div><div class="opts"></div><div class="fb"></div>`;
+    const opts = d.querySelector('.opts'), fb = d.querySelector('.fb');
+    q.o[lang].forEach((txt,j)=>{
+      const b = document.createElement('button'); b.className='opt'; b.textContent=txt;
+      b.onclick = ()=>{
+        opts.querySelectorAll('.opt').forEach(x=>x.classList.remove('ok','no'));
+        b.classList.add(j===q.a?'ok':'no');
+        fb.textContent = j===q.a ? T[lang].right : T[lang].wrong;
+      };
+      opts.appendChild(b);
+    });
+    box.appendChild(d);
+  });
+}
+
+/* =========================== ROCKET =========================== */
+const ENG = [ {thrust:300e3, burn:100, dry:3000, bell:14},
+              {thrust:600e3, burn:190, dry:5000, bell:20},
+              {thrust:1000e3, burn:300, dry:8000, bell:27} ];
+const PAY = [1000, 4000];
+const TANK = 2500, G = 9.8;
+const MISSIONS = [ {k:'m1', goal:100, pay:0}, {k:'m2', goal:400, pay:0}, {k:'m3', goal:400, pay:1} ];
+let cfg = {eng:1, tanks:3, pay:0}, mission = 0;
+let done = [false,false,false];
+try{ done = JSON.parse(localStorage.getItem('rsp_rocket')) || done }catch(e){}
+let fl = null; // flight state
+let lastResult = null;
+
+const rc = document.getElementById('rc'), rx = rc.getContext('2d');
+const RW = rc.width, RH = rc.height;
+const stars = Array.from({length:120},()=>({x:Math.random()*RW, y:Math.random()*RH*3, r:Math.random()*1.6+.3}));
+
+function fa(n){ return lang==='fa' ? String(n).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]) : String(n) }
+function totalMass(){ return ENG[cfg.eng].dry + cfg.tanks*TANK + PAY[cfg.pay] }
+
+function renderBuilder(){
+  const t = T[lang];
+  const ms = document.getElementById('missions'); ms.innerHTML='';
+  MISSIONS.forEach((m,i)=>{
+    const b = document.createElement('button');
+    b.className = 'mission' + (i===mission?' sel':'');
+    b.innerHTML = `<div><b>${fa(i+1)}. ${t[m.k]}</b><div style="font-size:13px;color:#6b7280">${t[m.k+'d']}</div></div><span class="st">${done[i]?'⭐':'☆'}</span>`;
+    b.onclick = ()=>{ if(fl && fl.running) return; mission=i; renderBuilder() };
+    ms.appendChild(b);
+  });
+  const es = document.getElementById('engSeg'); es.innerHTML='';
+  t.eng.forEach((n,i)=>{
+    const b=document.createElement('button'); b.textContent=n; if(i===cfg.eng) b.className='sel';
+    b.onclick=()=>{ if(fl&&fl.running) return; cfg.eng=i; resetFlight(); renderBuilder() }; es.appendChild(b);
+  });
+  const ps = document.getElementById('paySeg'); ps.innerHTML='';
+  t.pay.forEach((n,i)=>{
+    const b=document.createElement('button'); b.textContent=n; if(i===cfg.pay) b.className='sel';
+    b.onclick=()=>{ if(fl&&fl.running) return; cfg.pay=i; resetFlight(); renderBuilder() }; ps.appendChild(b);
+  });
+  document.getElementById('fuelVal').textContent = fa(cfg.tanks);
+  const m = totalMass();
+  document.getElementById('sMass').textContent = (m/1000).toFixed(1)+' t';
+  document.getElementById('sThrust').textContent = (ENG[cfg.eng].thrust/1000)+' kN';
+  const w = document.getElementById('sWeight');
+  w.textContent = Math.round(m*G/1000)+' kN';
+  w.style.color = m*G >= ENG[cfg.eng].thrust ? '#dc2626' : '';
+}
+document.getElementById('fuel').oninput = e=>{ if(fl&&fl.running){e.target.value=cfg.tanks;return} cfg.tanks=+e.target.value; resetFlight(); renderBuilder() };
+
+function resetFlight(){
+  fl = {h:0, v:0, fuel:cfg.tanks*TANK, fuel0:cfg.tanks*TANK, running:false, burning:false, shake:0, maxH:0, t:0};
+  lastResult = null; showResult(); hud();
+  document.getElementById('launchBtn').disabled = false;
+}
+document.getElementById('resetBtn').onclick = resetFlight;
+document.getElementById('launchBtn').onclick = ()=>{
+  resetFlight();
+  const m = MISSIONS[mission];
+  if(cfg.pay !== m.pay){ lastResult={type:'pay'}; showResult(); return }
+  if(totalMass()*G >= ENG[cfg.eng].thrust){ fl.shake = 90; lastResult={type:'nolift'}; showResult(); return }
+  fl.running = true; fl.burning = true;
+  document.getElementById('launchBtn').disabled = true;
+};
+
+function physics(){
+  if(!fl.running) return;
+  const e = ENG[cfg.eng];
+  for(let i=0;i<5;i++){
+    const dt = 0.1;
+    const m = e.dry + PAY[cfg.pay] + fl.fuel;
+    let a = -G;
+    if(fl.fuel>0){ a += e.thrust/m; fl.fuel = Math.max(0, fl.fuel - e.burn*dt) } else fl.burning=false;
+    fl.v += a*dt; fl.h += fl.v*dt; fl.t += dt;
+    if(fl.h>fl.maxH) fl.maxH=fl.h;
+    if(!fl.burning && fl.v<=0){ fl.running=false; finish(); break }
+  }
+}
+function finish(){
+  const km = Math.round(fl.maxH/1000), m = MISSIONS[mission];
+  const win = km >= m.goal;
+  if(win){ done[mission]=true; try{ localStorage.setItem('rsp_rocket',JSON.stringify(done)) }catch(e){} }
+  lastResult = {type: win?'win':'lose', h:km, g:m.goal};
+  showResult(); renderBuilder();
+  document.getElementById('launchBtn').disabled = false;
+}
+function showResult(){
+  const box = document.getElementById('result'); if(!box) return;
+  if(!lastResult){ box.innerHTML=''; return }
+  const t = T[lang], r = lastResult;
+  let cls='lose', txt='';
+  if(r.type==='nolift') txt=t.noLift;
+  else if(r.type==='pay') txt=t.wrongPay;
+  else if(r.type==='win'){ cls='win'; txt=t.win.replace('{h}',fa(r.h)) }
+  else txt=t.lose.replace('{h}',fa(r.h)).replace('{g}',fa(r.g)) + '<br>' + t.hint;
+  box.innerHTML = `<div class="result ${cls}">${txt}</div>`;
+}
+function hud(){
+  if(!fl) return;
+  document.getElementById('hAlt').textContent = (fl.h/1000).toFixed(1)+' km';
+  document.getElementById('hSpeed').textContent = Math.round(Math.max(0,fl.v))+' m/s';
+  document.getElementById('hFuel').textContent = Math.round(100*fl.fuel/Math.max(1,fl.fuel0))+'%';
+}
+
+function drawRocket(cx, by){
+  const e = ENG[cfg.eng], w = 34, tankH = 16;
+  const bodyH = cfg.tanks*tankH;
+  let y = by;
+  // engine bell
+  rx.fillStyle='#4b5563';
+  rx.beginPath(); rx.moveTo(cx-e.bell/2, y); rx.lineTo(cx+e.bell/2, y); rx.lineTo(cx+8, y-14); rx.lineTo(cx-8, y-14); rx.closePath(); rx.fill();
+  // flame
+  if(fl.burning){
+    const fh = 40 + Math.random()*25 + e.bell;
+    const g = rx.createLinearGradient(0,y,0,y+fh);
+    g.addColorStop(0,'#fff7ae'); g.addColorStop(.4,'#ffb020'); g.addColorStop(1,'rgba(255,60,0,0)');
+    rx.fillStyle=g; rx.beginPath(); rx.moveTo(cx-e.bell/2+2,y); rx.quadraticCurveTo(cx,y+fh*1.2,cx+e.bell/2-2,y); rx.fill();
+  }
+  y -= 14;
+  // fins
+  rx.fillStyle='#ff7a59';
+  rx.beginPath(); rx.moveTo(cx-w/2,y); rx.lineTo(cx-w/2-14,y+8); rx.lineTo(cx-w/2,y-30); rx.fill();
+  rx.beginPath(); rx.moveTo(cx+w/2,y); rx.lineTo(cx+w/2+14,y+8); rx.lineTo(cx+w/2,y-30); rx.fill();
+  // tanks
+  for(let i=0;i<cfg.tanks;i++){
+    rx.fillStyle = i%2 ? '#e5e7eb' : '#f9fafb';
+    rx.fillRect(cx-w/2, y-tankH*(i+1), w, tankH);
+    rx.strokeStyle='#9ca3af'; rx.lineWidth=1; rx.strokeRect(cx-w/2, y-tankH*(i+1), w, tankH);
+  }
+  y -= bodyH;
+  // payload fairing + nose
+  const ph = cfg.pay ? 36 : 22;
+  rx.fillStyle='#5b3cc4'; rx.fillRect(cx-w/2, y-ph, w, ph);
+  rx.fillStyle='#fff'; rx.font='bold 10px sans-serif'; rx.textAlign='center'; rx.fillText('RSP', cx, y-ph/2+4);
+  rx.fillStyle='#ff7a59';
+  rx.beginPath(); rx.moveTo(cx-w/2,y-ph); rx.quadraticCurveTo(cx-w/2,y-ph-30,cx,y-ph-42); rx.quadraticCurveTo(cx+w/2,y-ph-30,cx+w/2,y-ph); rx.fill();
+}
+
+function drawRocketScene(){
+  const km = fl.h/1000;
+  const k = Math.min(1, km/100);
+  // sky: blue -> black
+  const top = `rgb(${Math.round(70*(1-k))},${Math.round(140*(1-k))},${Math.round(230*(1-k)+12*k)})`;
+  const bot = `rgb(${Math.round(170*(1-k)+10*k)},${Math.round(215*(1-k)+10*k)},${Math.round(255*(1-k)+30*k)})`;
+  const g = rx.createLinearGradient(0,0,0,RH); g.addColorStop(0,top); g.addColorStop(1,bot);
+  rx.fillStyle=g; rx.fillRect(0,0,RW,RH);
+  // stars appear with height
+  if(k>0.25){
+    rx.fillStyle=`rgba(255,255,255,${Math.min(1,(k-.25)*1.5)})`;
+    const off = (fl.h/40)%(RH*3);
+    stars.forEach(s=>{ const y=((s.y+off)%(RH*3))-RH; if(y>0&&y<RH){ rx.beginPath(); rx.arc(s.x,y,s.r,0,6.3); rx.fill() } });
+  }
+  // rocket screen position: rises from pad then stays at 45%
+  const padY = RH-40;
+  const camStart = padY - RH*0.45;
+  const rise = Math.min(fl.h*0.4, camStart);
+  const rocketY = padY - rise;
+  const ground = fl.h*0.4 - rise; // how far ground has moved down
+  // ground and pad
+  if(ground < 200){
+    rx.fillStyle='#3f8f4f'; rx.fillRect(0, RH-30+ground, RW, 30);
+    rx.fillStyle='#6b7280'; rx.fillRect(RW/2-50, RH-40+ground, 100, 10);
+  }
+  // clouds
+  if(km < 15){
+    rx.fillStyle='rgba(255,255,255,.8)';
+    [[90,300],[500,200],[300,80],[560,-80],[120,-200]].forEach(([x,y])=>{
+      const yy = y + fl.h*0.08; rx.beginPath(); rx.ellipse(x,yy,60,18,0,0,6.3); rx.ellipse(x+40,yy-8,40,16,0,0,6.3); rx.fill();
+    });
+  }
+  // altitude markers
+  rx.fillStyle='rgba(255,255,255,.85)'; rx.font='12px sans-serif'; rx.textAlign='left';
+  [[100,'100 km · Space'],[400,'400 km · ISS']].forEach(([mk,label])=>{
+    const y = rocketY - (mk*1000 - fl.h)*0.4/(1+fl.h/2000);
+    if(y>0 && y<RH){ rx.setLineDash([6,6]); rx.strokeStyle='rgba(255,255,255,.6)'; rx.beginPath(); rx.moveTo(0,y); rx.lineTo(RW,y); rx.stroke(); rx.setLineDash([]); rx.fillText(label,8,y-5) }
+  });
+  let sx = 0;
+  if(fl.shake>0){ sx=(Math.random()-.5)*6; fl.shake-- }
+  drawRocket(RW/2+sx, rocketY);
+  // goal label
+  rx.fillStyle='rgba(0,0,0,.4)'; rx.fillRect(RW-120,10,110,26);
+  rx.fillStyle='#fff'; rx.textAlign='center'; rx.font='bold 13px sans-serif';
+  rx.fillText('🎯 '+MISSIONS[mission].goal+' km', RW-65, 28);
+}
+
+/* =========================== STATES OF MATTER =========================== */
+const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+const W = cv.width, H = cv.height, R = 9, N = 48;
+const slider = document.getElementById('temp');
+let temp = +slider.value;
+const P = [];
+const cols = 8, gap = R*2.3;
+const lx0 = W/2 - (cols-1)*gap/2, ly0 = H - 20 - R;
+for(let i=0;i<N;i++){
+  const hx = lx0 + (i%cols)*gap + ((Math.floor(i/cols)%2)?gap/2:0);
+  const hy = ly0 - Math.floor(i/cols)*gap*0.9;
+  P.push({x:hx,y:hy,vx:0,vy:0,hx,hy});
+}
+function state(){ return temp<0 ? 'solid' : temp<100 ? 'liquid' : 'gas' }
+function speed(){ return 1.2*Math.sqrt((temp+273)/273) }
+const COLORS = {solid:'#3b82f6', liquid:'#14b8a6', gas:'#f97316'};
+slider.oninput = ()=>{ temp = +slider.value; updateInfo() };
+function nudge(d){ temp = Math.max(-40,Math.min(160,temp+d)); slider.value=temp; updateInfo() }
+document.getElementById('coolBtn').onclick = ()=>nudge(-10);
+document.getElementById('heatBtn').onclick = ()=>nudge(10);
+let lastState = null;
+function updateInfo(force){
+  const s = state(), t = T[lang];
+  const badge = document.getElementById('badge');
+  badge.textContent = t[s]; badge.style.background = COLORS[s];
+  document.getElementById('tempLbl').textContent = temp + '°C';
+  if(s!==lastState || force){
+    document.getElementById('stateTitle').textContent = t[s];
+    document.getElementById('stateText').textContent = t[s+'Text'];
+    const v = t[s+'V'];
+    vShape.textContent=v[0]; vVolume.textContent=v[1]; vMove.textContent=v[2];
+    if(lastState==='solid' && s!=='solid') P.forEach(p=>{ const a=Math.random()*6.28; p.vx=Math.cos(a)*speed(); p.vy=Math.sin(a)*speed() });
+    lastState = s;
+  }
+}
+function step(){
+  const s = state(), sp = speed();
+  if(s==='solid'){
+    const amp = 0.6 + (temp+40)/40*2.2;
+    P.forEach(p=>{ p.x += (p.hx-p.x)*0.15 + (Math.random()-.5)*amp; p.y += (p.hy-p.y)*0.15 + (Math.random()-.5)*amp; p.vx=p.vy=0 });
+  } else {
+    const g = s==='liquid' ? sp*sp/(0.42*H) : 0;
+    P.forEach(p=>{
+      p.vy += g; p.x += p.vx; p.y += p.vy;
+      if(p.x<R){p.x=R;p.vx=Math.abs(p.vx)} if(p.x>W-R){p.x=W-R;p.vx=-Math.abs(p.vx)}
+      if(p.y<R){p.y=R;p.vy=Math.abs(p.vy)} if(p.y>H-R){p.y=H-R;p.vy=-Math.abs(p.vy)}
+    });
+    for(let i=0;i<N;i++) for(let j=i+1;j<N;j++){
+      const a=P[i], b=P[j], dx=b.x-a.x, dy=b.y-a.y, d2=dx*dx+dy*dy, m=2*R;
+      if(d2<m*m && d2>0.01){
+        const d=Math.sqrt(d2), nx=dx/d, ny=dy/d, o=(m-d)/2;
+        a.x-=nx*o; a.y-=ny*o; b.x+=nx*o; b.y+=ny*o;
+        const rv=(b.vx-a.vx)*nx+(b.vy-a.vy)*ny;
+        if(rv<0){ a.vx+=rv*nx; a.vy+=rv*ny; b.vx-=rv*nx; b.vy-=rv*ny }
+      }
+    }
+    let ke=0; P.forEach(p=>ke+=p.vx*p.vx+p.vy*p.vy);
+    const cur=Math.sqrt(ke/N)||0.001, k=1+(sp/cur-1)*0.05;
+    P.forEach(p=>{p.vx*=k;p.vy*=k});
+  }
+}
+function drawMatter(){
+  ctx.clearRect(0,0,W,H);
+  const s = state(), heat = Math.max(0,(temp+40)/200);
+  const gr = ctx.createLinearGradient(0,H-60,0,H);
+  gr.addColorStop(0,'rgba(255,120,60,0)'); gr.addColorStop(1,`rgba(255,120,60,${0.15+heat*0.5})`);
+  ctx.fillStyle=gr; ctx.fillRect(0,H-60,W,60);
+  P.forEach(p=>{
+    const c = ctx.createRadialGradient(p.x-3,p.y-3,1,p.x,p.y,R);
+    c.addColorStop(0,'#ffffff'); c.addColorStop(1,COLORS[s]);
+    ctx.fillStyle=c; ctx.beginPath(); ctx.arc(p.x,p.y,R,0,Math.PI*2); ctx.fill();
+  });
+}
+
+/* =========================== LOOP =========================== */
+function loop(){
+  if(current==='rocket'){ physics(); drawRocketScene(); hud() }
+  else { step(); drawMatter() }
+  requestAnimationFrame(loop);
+}
+resetFlight(); applyLang(); loop();
+</script>
+</body>
+</html>
